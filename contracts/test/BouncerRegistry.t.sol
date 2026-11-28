@@ -175,6 +175,18 @@ contract BouncerRegistryTest is Test {
         assertEq(uint8(reg.checkPass(r, sig)), uint8(BouncerRegistry.Refusal.BadSignature));
     }
 
+    function test_UsedPassStaysVerifiableForTheLab() public {
+        openDoor(0);
+        BouncerRegistry.PassRequest memory r = passReq(ALICE_DISCORD, alice, keccak256("p"));
+        bytes memory sig = mldsaSign(ALICE_SEED, reg.passMessage(r));
+        vm.prank(relayer);
+        reg.issuePass(r, sig);
+        vm.warp(r.expiry + 1 days);
+        assertEq(uint8(reg.verifyPassSignature(r, sig)), uint8(BouncerRegistry.Refusal.None));
+        r.user = BOB_DISCORD;
+        assertEq(uint8(reg.verifyPassSignature(r, sig)), uint8(BouncerRegistry.Refusal.BadSignature));
+    }
+
     function test_ReplayIsRefused() public {
         openDoor(0);
         BouncerRegistry.PassRequest memory r = passReq(ALICE_DISCORD, alice, keccak256("p"));

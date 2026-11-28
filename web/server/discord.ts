@@ -1,0 +1,84 @@
+// The thin slice of the Discord API Bouncer needs: verify interaction requests, read a server,
+// its roles and members, and add or remove one role.
+import nacl from "tweetnacl";
+import { discordBotToken, discordPublicKey } from "./env.js";
+
+const API = "https://discord.com/api/v10";
+
+/** Discord signs every interaction with Ed25519 over timestamp + raw body. */
+export function verifyInteraction(rawBody: string, signature: string | null, timestamp: string | null): boolean {
+  if (!signature || !timestamp || !/^[0-9a-f]{128}$/i.test(signature)) return false;
+  try {
+    return nacl.sign.detached.verify(
+      Buffer.from(timestamp + rawBody),
+      Buffer.from(signature, "hex"),
+      Buffer.from(discordPublicKey(), "hex"),
+    );
+  } catch {
+    return false;
+  }
+}
+
+export class DiscordError extends Error {
+  constructor(
+    public status: number,
+    public code: number | undefined,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+async function call<T>(method: string, path: string, body?: unknown, attempt = 0): Promise<T> {
+  const res = await fetch(`${API}${path}`, {
+    method,
+    headers: {
+      Authorization: `Bot ${discordBotToken()}`,
+      "Content-Type": "application/json",
+      "User-Agent": "DiscordBot (https://github.com/justhereandthere/bouncer, 1.0)",
+      "X-Audit-Log-Reason": "Bouncer: post-quantum door pass",
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (res.status === 429 && attempt < 3) {
+    const wait = Number((await res.json().catch(() => ({})) as { retry_after?: number }).retry_after ?? 1);
+    await new Promise((r) => setTimeout(r, Math.min(wait, 5) * 1000 + 50));
+    return call<T>(method, path, body, attempt + 1);
+  }
+  if (res.status === 204) return undefined as T;
+  const text = await res.text();
+  const json = text ? JSON.parse(text) : undefined;
+  if (!res.ok) throw new DiscordError(res.status, json?.code, json?.message ?? `Discord answered ${res.status}`);
+  return json as T;
+}
+
+export type Guild = { id: string; name: string; icon: string | null; owner_id: string };
+export type Role = { id: string; name: string; color: number; position: number; managed: boolean; permissions: string };
+export type Member = { roles: string[]; user?: { id: string; username: string; global_name: string | null; avatar: string | null } };
+
+export const getGuild = (g: string) => call<Guild>("GET", `/guilds/${g}`);
+export const getRoles = (g: string) => call<Role[]>("GET", `/guilds/${g}/roles`);
+export const getMember = (g: string, u: string) => call<Member>("GET", `/guilds/${g}/members/${u}`);
+export const getMe = () => call<{ id: string; username: string }>("GET", `/users/@me`);
+export const addRole = (g: string, u: string, r: string) => call<void>("PUT", `/guilds/${g}/members/${u}/roles/${r}`);
+export const removeRole = (g: string, u: string, r: string) => call<void>("DELETE", `/guilds/${g}/members/${u}/roles/${r}`);
+
+export const guildIcon = (g: Guild) =>
+  g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.${g.icon.startsWith("a_") ? "gif" : "png"}?size=128` : null;
+
+/**
+ * Roles the bot may hand out: not @everyone, not managed by an integration, and below the bot's own
+ * highest role (Discord's hierarchy rule). Returned highest first.
+ */
+export async function assignableRoles(g: string): Promise<{ roles: Role[]; botTop: number }> {
+  const [roles, me] = await Promise.all([getRoles(g), getMe()]);
+  const mine = await getMember(g, me.id);
+  const botTop = Math.max(0, ...roles.filter((r) => mine.roles.includes(r.id)).map((r) => r.position));
+  const usable = roles
+    .filter((r) => r.id !== g && !r.managed && r.position < botTop)
+    .sort((a, b) => b.position - a.position);
+  return { roles: usable, botTop };
+}
+
+export const MANAGE_GUILD = 1n << 5n;
+export const MANAGE_ROLES = 1n << 28n;

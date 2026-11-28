@@ -153,6 +153,16 @@ contract BouncerRegistry {
         return Refusal.None;
     }
 
+    /// @notice Only the cryptography of a pass: is `signature` a valid ML-DSA-87 signature of
+    ///         passMessage(r) by the key `r.account` registered with proof of possession?
+    ///         Ignores expiry, replay, the door and the balance, so anyone can test a tampered
+    ///         copy of a real, already-used pass against the registry's own check (the Forgery lab).
+    function verifyPassSignature(PassRequest calldata r, bytes calldata signature) external view returns (Refusal) {
+        (Refusal keyRefusal, bytes memory pubkey) = _provenKey(r.account);
+        if (keyRefusal != Refusal.None) return keyRefusal;
+        return _verify(pubkey, signature, passMessage(r)) ? Refusal.None : Refusal.BadSignature;
+    }
+
     /// @notice Everything `configureGate` checks, without writing.
     function checkSetup(SetupRequest calldata s, bytes calldata signature) public view returns (Refusal) {
         if (block.timestamp > s.expiry) return Refusal.Expired;
