@@ -21,6 +21,10 @@ const proxy = {
 function localApi(): Plugin {
   return {
     name: "bouncer-local-api",
+    // Server code changes must not reload the page (and lose a half-finished flow).
+    handleHotUpdate({ file }) {
+      if (/\/(api|server)\//.test(file)) return [];
+    },
     configureServer(server: ViteDevServer) {
       server.middlewares.use(async (req, res, next) => {
         const url = new URL(req.url ?? "/", "http://localhost");
@@ -35,7 +39,7 @@ function localApi(): Plugin {
           }
           const chunks: Buffer[] = [];
           for await (const c of req) chunks.push(c as Buffer);
-          const body = chunks.length ? Buffer.concat(chunks) : undefined;
+          const body = chunks.length ? new Uint8Array(Buffer.concat(chunks as unknown as Uint8Array[])) : undefined;
           const request = new Request(`http://localhost${req.url}`, {
             method: req.method,
             headers: req.headers as Record<string, string>,
@@ -44,7 +48,14 @@ function localApi(): Plugin {
           const response = await handler(request);
           res.statusCode = response.status;
           response.headers.forEach((v, k) => res.setHeader(k, v));
-          res.end(Buffer.from(await response.arrayBuffer()));
+          if (!response.body) return res.end();
+          const reader = response.body.getReader();
+          for (;;) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            res.write(Buffer.from(value));
+          }
+          res.end();
         } catch (err) {
           server.ssrFixStacktrace(err as Error);
           console.error(err);
@@ -61,7 +72,7 @@ export default defineConfig(({ mode }) => {
   Object.assign(process.env, loadEnv(mode, process.cwd(), ""));
   return {
     plugins: [react(), localApi()],
-    server: { port: 5173, proxy },
+    server: { port: 5190, strictPort: true, proxy },
     preview: { proxy },
   };
 });

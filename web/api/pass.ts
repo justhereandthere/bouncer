@@ -1,19 +1,21 @@
 // A member's signed pass: check it twice (off chain with QoreSign, on chain with pqcVerify),
-// relay it to the registry, then hand out the role.
+// relay it to the registry, then hand out the role. Progress streams back step by step.
 import { bech32ToHex } from "@qorechain/sdk";
 import { verifyMessageWithChain } from "@qorechain/qoresign/network";
 import type { MessageSignature } from "@qorechain/qoresign";
 import { CHAIN_ID, REFUSALS, REST } from "../src/lib/chain.js";
-import { RelayRefused, checkPass, gateOf, passMessage, relay, type PassRequest } from "../server/chain.js";
+import { RelayRefused, checkPass, ensureWindow, gateOf, passMessage, relay, type PassRequest } from "../server/chain.js";
 import { DiscordError, addRole } from "../server/discord.js";
-import { Refusal, guarded, json } from "../server/http.js";
+import { Refusal } from "../server/http.js";
+import { stepStream } from "../server/stream.js";
 import { TicketError, readTicket } from "../server/token.js";
 
 export const config = { maxDuration: 60 };
 
 export async function POST(req: Request): Promise<Response> {
-  return guarded(async () => {
-    const body = (await req.json().catch(() => ({}))) as { t?: string; signer?: string; signature?: MessageSignature };
+  const body = (await req.json().catch(() => ({}))) as { t?: string; signer?: string; signature?: MessageSignature };
+  return stepStream(async (emit) => {
+    emit("ticket");
     let ticket;
     try {
       ticket = readTicket(body.t, "pass");
@@ -27,7 +29,6 @@ export async function POST(req: Request): Promise<Response> {
     if (!sig?.pq?.signature || sig.signatureType !== "ml-dsa-87-hybrid") {
       throw new Refusal("The signature has no ML-DSA-87 half. Sign with QoreX on the testnet.", 400, "no-pq");
     }
-
     const r: PassRequest = {
       guild: BigInt(ticket.g),
       user: BigInt(ticket.u),
@@ -38,6 +39,7 @@ export async function POST(req: Request): Promise<Response> {
     const text = await passMessage(r);
 
     // 1. Off chain, both halves: secp256k1 (ADR-36) and ML-DSA-87 against the key registered on chain.
+    emit("offchain");
     try {
       await verifyMessageWithChain({ rest: REST, chainId: CHAIN_ID, signer, data: text, signature: sig });
     } catch (e) {
@@ -46,12 +48,16 @@ export async function POST(req: Request): Promise<Response> {
       throw new Refusal(`The signature does not verify: ${(e as Error).message}`, 422, "BadSignature");
     }
 
-    // 2. On chain, as a free eth_call: the exact checks issuePass will make.
+    // 2. On chain, as a free eth_call: exactly the checks issuePass will make, pqcVerify included.
+    emit("dryrun");
     const pq = `0x${Buffer.from(sig.pq.signature, "base64").toString("hex")}` as `0x${string}`;
     const why = await checkPass(r, pq);
-    if (why !== 0) throw new Refusal(REFUSALS[why].title + ". " + REFUSALS[why].detail, 422, REFUSALS[why].code);
+    if (why !== 0) throw new Refusal(`${REFUSALS[why].title}. ${REFUSALS[why].detail}`, 422, REFUSALS[why].code);
 
-    // 3. Write it.
+    // 3. The relayer's window (scoped to the registry), then the write.
+    emit("window");
+    const win = await ensureWindow();
+    emit("write", { windowTx: win.opened });
     let tx;
     try {
       tx = await relay("issuePass", [r, pq]);
@@ -61,6 +67,7 @@ export async function POST(req: Request): Promise<Response> {
     }
 
     // 4. The role.
+    emit("role", { tx: tx.hash, block: tx.block });
     const gate = await gateOf(r.guild);
     let role: { granted: boolean; problem?: string } = { granted: true };
     try {
@@ -76,6 +83,6 @@ export async function POST(req: Request): Promise<Response> {
               : "Your pass is on chain; Discord did not answer. Run /status to get the role.",
       };
     }
-    return json({ ok: true, tx: tx.hash, block: tx.block, windowTx: tx.windowTx, account: r.account, role });
+    return { tx: tx.hash, block: tx.block, account: r.account, role, windowTx: win.opened ?? tx.windowTx };
   });
 }

@@ -70,14 +70,16 @@ export const guildIcon = (g: Guild) =>
  * Roles the bot may hand out: not @everyone, not managed by an integration, and below the bot's own
  * highest role (Discord's hierarchy rule). Returned highest first.
  */
-export async function assignableRoles(g: string): Promise<{ roles: Role[]; botTop: number }> {
+export async function assignableRoles(g: string): Promise<{ roles: Role[] }> {
   const [roles, me] = await Promise.all([getRoles(g), getMe()]);
   const mine = await getMember(g, me.id);
-  const botTop = Math.max(0, ...roles.filter((r) => mine.roles.includes(r.id)).map((r) => r.position));
+  // Discord's order: higher position wins; on a tie the role with the lower id sits higher.
+  const above = (a: Role, b: Role) => a.position > b.position || (a.position === b.position && BigInt(a.id) < BigInt(b.id));
+  const top = roles.filter((r) => mine.roles.includes(r.id)).reduce<Role | null>((t, r) => (!t || above(r, t) ? r : t), null);
   const usable = roles
-    .filter((r) => r.id !== g && !r.managed && r.position < botTop)
-    .sort((a, b) => b.position - a.position);
-  return { roles: usable, botTop };
+    .filter((r) => r.id !== g && !r.managed && top !== null && above(top, r))
+    .sort((a, b) => (above(a, b) ? -1 : 1));
+  return { roles: usable };
 }
 
 export const MANAGE_GUILD = 1n << 5n;

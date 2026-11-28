@@ -96,7 +96,10 @@ export class RelayRefused extends Error {
 /** Submit issuePass / configureGate from the relayer and wait for the receipt. */
 export async function relay(functionName: "issuePass" | "configureGate", args: readonly unknown[]): Promise<{ hash: Hex; block: bigint; windowTx?: string }> {
   const acc = await relayer();
-  const account = privateKeyToAccount(`0x${Buffer.from(acc.privateKey).toString("hex")}` as Hex);
+  const pk = acc.privateKey as unknown as string | Uint8Array;
+  const account = privateKeyToAccount(
+    (typeof pk === "string" ? (pk.startsWith("0x") ? pk : `0x${pk}`) : `0x${Buffer.from(pk).toString("hex")}`) as Hex,
+  );
   const win = await ensureWindow();
   const wallet = createWalletClient({ account, chain: qorechainTestnet, transport: http(EVM_RPC) });
 
