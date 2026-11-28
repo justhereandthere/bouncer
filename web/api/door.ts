@@ -1,6 +1,6 @@
 // Public facts about a server's door, for the door-list page: the server's name and icon and the
 // role's name and colour. Everything else on that page is read straight from the chain.
-import { gateOf } from "../server/chain.js";
+import { gateOf } from "../server/reads.js";
 import { getGuild, getRoles, guildIcon } from "../server/discord.js";
 import { Refusal, guarded, isSnowflake, json } from "../server/http.js";
 

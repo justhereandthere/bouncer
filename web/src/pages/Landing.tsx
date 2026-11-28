@@ -211,7 +211,7 @@ export function Landing({ notFound = false }: { notFound?: boolean }) {
             ["A thief recovers your secp256k1 key", "Signs as you and walks into every gated server.", "Cannot make an ML-DSA-87 signature, and QoreChain will not let it register a new key over yours. Refused: BadSignature."],
             ["Who decides", "The bot operator's server.", "BouncerRegistry, on chain. Anyone can run the same check with a free call."],
             ["A copied signature", "Often works twice.", "Bound to your Discord ID, the server, a one-time nonce, an expiry and the registry. A replay is refused: NonceUsed."],
-            ["Key rotated, wallet emptied", "The role stays forever.", "The patrol re-checks every pass every 10 minutes and takes the role back."],
+            ["Key rotated, wallet emptied", "The role stays forever.", "The patrol re-checks every pass on chain and takes the role back."],
             ["Changing the server's rules", "Any moderator with dashboard access.", "Signed by the admin's ML-DSA-87 key. Only that key can change the door."],
           ].map(([q, a, b]) => (
             <div className="vrow" role="row" key={q}>
@@ -258,7 +258,7 @@ export function Landing({ notFound = false }: { notFound?: boolean }) {
             <span className="kicker">The patrol</span>
             <h2 className="display half" style={{ margin: "18px 0" }}>A pass is not forever.</h2>
             <p className="lede">
-              Every 10 minutes Bouncer asks the registry whether each pass still stands: is the account's ML-DSA-87 key the one
+              On a schedule, Bouncer asks the registry whether each pass still stands: is the account's ML-DSA-87 key the one
               that signed it, still proven, and does the account still hold enough QOR? When the answer turns, the role goes.
               Members can ask the same question any time with <code>/status</code>.
             </p>

@@ -8,10 +8,11 @@ signed, reads the account's key from the `pqcKeyStatus` precompile and checks th
 `pqcVerify`. Not our server, not a moderator, and not someone holding the member's stolen secp256k1 key
 can let anyone in.
 
-- **Live:** __LIVE_URL__
+- **Live:** https://bouncer-qore.vercel.app
+- **Demo video:** [docs/bouncer-demo.mp4](docs/bouncer-demo.mp4) (2:20)
 - **Try it:** join the demo server [Q-Day Lounge](https://discord.gg/GW8wShTgJv), type `/verify`
 - **Add it to your server:** the "Add Bouncer to Discord" button on the site
-- **Forgery lab:** __LIVE_URL__/lab: seven forgeries against the live registry, run from your browser
+- **Forgery lab:** https://bouncer-qore.vercel.app/lab: seven forgeries against the live registry, run from your browser
 - Built for [Build Before Q-Day](https://build.qorechain.io), Quantum Pass track. MIT licence.
 
 ![Bouncer](docs/cover.png)
@@ -33,7 +34,7 @@ key the only thing that opens the door.
 | A thief recovers your secp256k1 key | Signs as you and gets in | Cannot make an ML-DSA-87 signature; refused with `BadSignature` |
 | Who decides | The bot operator's server | `BouncerRegistry`, on chain; anyone can run the same check for free |
 | A copied signature | Often works twice | Bound to Discord user, server, one-time nonce, expiry and registry; replay refused with `NonceUsed` |
-| Key rotated, wallet emptied | Role stays forever | The patrol re-checks every pass and removes the role |
+| Key rotated, wallet emptied | Role stays forever | The patrol re-checks every pass on chain and removes the role |
 | Changing the rule | Any moderator with dashboard access | Signed by the admin's ML-DSA-87 key; only that key can change it |
 
 ## How it works
@@ -77,7 +78,8 @@ admin's account to the relayer, whose memo names the server and the setup nonce.
 `inspectTransaction` (committed, tier `pqc`, ML-DSA-87 layer verified, right signer, amount and memo) before
 it relays `configureGate`. The fund pays the gas for the server's passes.
 
-**The patrol** (`api/recheck`) asks `standing(server, user)` for every pass: is the account's ML-DSA-87 key
+**The patrol** (`api/recheck`, daily through Vercel Cron and every 10 minutes through the GitHub Actions
+workflow in `.github/workflows/patrol.yml`) asks `standing(server, user)` for every pass: is the account's ML-DSA-87 key
 still the one that signed it, still proven, and does the account still hold the minimum? When the answer
 turns, the role goes. Members can ask the same question with `/status`.
 

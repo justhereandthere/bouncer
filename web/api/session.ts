@@ -1,7 +1,7 @@
 // What a pass or setup page needs to render: the server, the door, and (for setup) the roles
 // the bot may hand out. The ticket travels in the URL fragment and is posted here, so it never
 // shows up in server logs or Referer headers.
-import { gateOf } from "../server/chain.js";
+import { gateOf } from "../server/reads.js";
 import { assignableRoles, getGuild, getRoles, guildIcon } from "../server/discord.js";
 import { Refusal, guarded, json } from "../server/http.js";
 import { TicketError, readTicket } from "../server/token.js";

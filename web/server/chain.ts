@@ -1,4 +1,4 @@
-// Reads from the registry, and the relayer that submits signed requests to it.
+// The relayer that submits signed requests to the registry (reads live in ./reads.ts).
 //
 // The relayer is an eth-native QoreChain account with its own ML-DSA-87 key. Like every account it
 // can only send EVM transactions inside a window it opened with a hybrid-signed native message. Its
@@ -7,40 +7,14 @@
 import { StargateClient } from "@cosmjs/stargate";
 import { qorechainTestnet } from "@qorechain/evm";
 import { EthNativeSigner, deriveUnifiedAccount, fetchEvmWindow, openEvmWindowMsg, type UnifiedAccount } from "@qorechain/sdk";
-import {
-  createPublicClient,
-  createWalletClient,
-  decodeErrorResult,
-  http,
-  type Hex,
-  BaseError,
-  ContractFunctionRevertedError,
-} from "viem";
+import { createWalletClient, decodeErrorResult, http, type Hex, BaseError, ContractFunctionRevertedError } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { CHAIN_ID, EVM_RPC, REGISTRY, REST, RPC } from "../src/lib/chain.js";
 import { registryAbi } from "../src/lib/registryAbi.js";
 import { relayerMnemonic } from "./env.js";
+import { publicClient } from "./reads.js";
 
-export const publicClient = createPublicClient({ chain: qorechainTestnet, transport: http(EVM_RPC, { retryCount: 2 }) });
-
-export type PassRequest = { guild: bigint; user: bigint; account: Hex; nonce: Hex; expiry: bigint };
-export type SetupRequest = { guild: bigint; roleId: bigint; minQor: number; account: Hex; nonce: Hex; expiry: bigint };
-
-const read = <T>(functionName: string, args: readonly unknown[]) =>
-  publicClient.readContract({ address: REGISTRY, abi: registryAbi, functionName: functionName as never, args: args as never }) as Promise<T>;
-
-export const passMessage = (r: PassRequest) => read<string>("passMessage", [r]);
-export const setupMessage = (s: SetupRequest) => read<string>("setupMessage", [s]);
-export const checkPass = (r: PassRequest, sig: Hex) => read<number>("checkPass", [r, sig]);
-export const checkSetup = (s: SetupRequest, sig: Hex) => read<number>("checkSetup", [s, sig]);
-export type Gate = { admin: Hex; roleId: bigint; minQor: number; passes: number; updatedAt: number };
-export const gateOf = (guild: bigint) => read<Gate>("gateOf", [guild]);
-export const standing = (guild: bigint, user: bigint) =>
-  read<readonly [number, { account: Hex; keyHash: Hex; issuedAt: number }]>("standing", [guild, user]);
-export const guildCount = () => read<bigint>("guildCount", []);
-export const guildAt = (i: bigint) => read<bigint>("guildAt", [i]);
-export const memberCount = (guild: bigint) => read<bigint>("memberCount", [guild]);
-export const membersPage = (guild: bigint, offset: bigint, limit: bigint) => read<readonly bigint[]>("members", [guild, offset, limit]);
+export * from "./reads.js";
 
 // ------------------------------------------------------------------ relayer
 

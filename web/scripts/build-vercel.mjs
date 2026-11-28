@@ -52,6 +52,7 @@ for (const file of readdirSync("api").filter((f) => f.endsWith(".ts"))) {
     target: "node22",
     outfile: join(dir, "index.mjs"),
     banner: { js: "import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);" },
+    minify: true,
     logLevel: "warning",
   });
   writeFileSync(

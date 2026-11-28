@@ -19,3 +19,6 @@ export const ago = (unix: number) => {
 
 export const date = (unix: number) =>
   new Date(unix * 1000).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+/** "Not enough QOR" -> "not enough QOR": lower only the first letter, keep acronyms. */
+export const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);

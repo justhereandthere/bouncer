@@ -1,7 +1,8 @@
 // The Discord interactions endpoint. Discord POSTs every slash command here (HTTP interactions:
 // no gateway connection, nothing to keep alive), signed with Ed25519.
 import { REFUSALS } from "../src/lib/chain.js";
-import { gateOf, standing } from "../server/chain.js";
+import { lowerFirst } from "../src/lib/format.js";
+import { gateOf, standing } from "../server/reads.js";
 import { DiscordError, MANAGE_GUILD, addRole, removeRole, verifyInteraction } from "../server/discord.js";
 import { publicUrl } from "../server/env.js";
 import { json } from "../server/http.js";
@@ -147,7 +148,7 @@ async function status(guild: string, user: string) {
     embeds: [
       why === 0
         ? { color: STAMP, title: "Your pass stands", description: `Checked on chain just now: your account still holds the key that signed it${gate.minQor ? ` and at least ${gate.minQor} QOR` : ""}.\n${synced}`, fields }
-        : { color: REFUSED, title: `Pass lapsed: ${r.title.toLowerCase()}`, description: `${r.detail}\n${synced}`, fields },
+        : { color: REFUSED, title: `Pass lapsed: ${lowerFirst(r.title)}`, description: `${r.detail}\n${synced}`, fields },
     ],
   });
 }

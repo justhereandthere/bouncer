@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { REFUSALS, explorerAddress } from "../lib/chain.js";
-import { ago, roleColor, short } from "../lib/format.js";
+import { ago, lowerFirst, roleColor, short } from "../lib/format.js";
 import { gateOf, memberCount, members, standing, toQor, type Gate, type Pass } from "../lib/read.js";
 import { Shell } from "../ui/Shell.js";
 import { Stamp } from "../ui/Stamp.js";
@@ -135,7 +135,7 @@ export default function Door({ guild }: { guild: string }) {
                       <span className="chip ok">stands</span>
                     ) : (
                       <span className="chip bad" title={REFUSALS[r.why].detail}>
-                        {REFUSALS[r.why].title.toLowerCase()}
+                        {lowerFirst(REFUSALS[r.why].title)}
                       </span>
                     )}
                   </span>

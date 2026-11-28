@@ -1,7 +1,7 @@
 // The patrol: for every server and every member who ever held a pass, ask the registry whether the
 // pass still stands (same ML-DSA-87 key, still proven, enough QOR) and make Discord agree.
-// Runs on a schedule (GitHub Actions, every 10 minutes) and on demand with the cron secret.
-import { gateOf, guildAt, guildCount, memberCount, membersPage, standing } from "../server/chain.js";
+// Runs daily through Vercel Cron, every 10 minutes through GitHub Actions, and on demand with the cron secret.
+import { gateOf, guildAt, guildCount, memberCount, membersPage, standing } from "../server/reads.js";
 import { DiscordError, addRole, removeRole } from "../server/discord.js";
 import { cronSecret } from "../server/env.js";
 import { json } from "../server/http.js";
