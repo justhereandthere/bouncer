@@ -11,7 +11,7 @@ signed, reads the account's key from the `pqcKeyStatus` precompile and checks th
 can let anyone in.
 
 - **Live:** https://bouncer-qore.vercel.app
-- **Demo video:** [docs/bouncer-demo.mp4](docs/bouncer-demo.mp4) (2:20)
+- **Demo video (2:20):** [on X](https://x.com/mcgrodeth/status/2126770125240242424) · [download](docs/bouncer-demo.mp4)
 - **Try it:** join the demo server [Q-Day Lounge](https://discord.gg/GW8wShTgJv), type `/verify`
 - **Add it to your server:** the "Add Bouncer to Discord" button on the site
 - **Forgery lab:** https://bouncer-qore.vercel.app/lab: seven forgeries against the live registry, run from your browser

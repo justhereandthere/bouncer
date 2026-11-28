@@ -45,3 +45,6 @@ export const REFUSALS = [
 ] as const;
 
 export type RefusalCode = (typeof REFUSALS)[number]["code"];
+
+/** The 2:20 demo, as posted on X. */
+export const DEMO_VIDEO = "https://x.com/mcgrodeth/status/2126770125240242424";

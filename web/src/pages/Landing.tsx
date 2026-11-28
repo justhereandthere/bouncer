@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { PQC_STATUS, PQC_VERIFY, REGISTRY, explorerAddress } from "../lib/chain.js";
+import { DEMO_VIDEO, PQC_STATUS, PQC_VERIFY, REGISTRY, explorerAddress } from "../lib/chain.js";
 import { ago, short } from "../lib/format.js";
 import { census, type DoorRow, type PassRow } from "../lib/read.js";
 import { Shell, REPO } from "../ui/Shell.js";
@@ -73,6 +73,10 @@ export function Landing({ notFound = false }: { notFound?: boolean }) {
                 Open the forgery lab
               </a>
             )}
+            <a className="btn ghost" href={DEMO_VIDEO} target="_blank" rel="noreferrer">
+              <PlayGlyph />
+              Watch the 2-minute demo
+            </a>
           </div>
         </div>
         <div className="hero-ticket">
@@ -312,6 +316,15 @@ export function DiscordGlyph() {
         fill="currentColor"
         d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.5 9.1-.3 13.7.1 18.2a19.9 19.9 0 0 0 6 3l1.3-2.1c-.7-.3-1.4-.6-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.8 19.8 0 0 0 6-3c.5-5.2-.8-9.8-3.6-13.8ZM8 15.4c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.6 8 10.6s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"
       />
+    </svg>
+  );
+}
+
+function PlayGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M10 8.2v7.6l6-3.8z" fill="currentColor" />
     </svg>
   );
 }

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { REGISTRY, RELAYER_QOR, explorerAddress } from "../lib/chain.js";
+import { DEMO_VIDEO, REGISTRY, RELAYER_QOR, explorerAddress } from "../lib/chain.js";
 import { Mark } from "./Mark.js";
 
 export const REPO = "https://github.com/justhereandthere/bouncer";
@@ -54,6 +54,7 @@ export function Shell({ children, here }: { children: ReactNode; here?: string }
           <div>
             <h4>More</h4>
             <ul>
+              <li><a href={DEMO_VIDEO}>Demo video</a></li>
               <li><a href={REPO}>Source code</a></li>
               <li><a href={`${REPO}/blob/main/docs/THREAT_MODEL.md`}>Threat model</a></li>
               <li><a href="/lab">Forgery lab</a></li>
