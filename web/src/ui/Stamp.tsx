@@ -1,5 +1,7 @@
 import { useId, useMemo } from "react";
 
+const RING = 2 * Math.PI * 41 - 3; // the text circle, less a hair so the ends never touch
+
 /**
  * A rubber hand-stamp whose middle is a lattice drawn from the pass's own bytes (its key hash
  * or signature). ML-DSA is lattice cryptography; no two passes print the same stamp.
@@ -52,9 +54,9 @@ export function Stamp({ seed, label = "ML-DSA-87 · CHECKED ON CHAIN · BOUNCER 
         <circle cx="60" cy="60" r="55" fill="none" strokeWidth="3" />
         <circle cx="60" cy="60" r="49.5" fill="none" strokeWidth="1" />
         <circle cx="60" cy="60" r="31" fill="none" strokeWidth="1.4" />
-        <text fontFamily="Archivo Variable, sans-serif" fontWeight="800" fontSize="8.4" letterSpacing="1.3" stroke="none" style={{ fontStretch: "125%" }}>
-          <textPath href={`#ring-${id}`} startOffset="0" transform={`rotate(${rot} 60 60)`}>
-            {label.repeat(2).slice(0, 52)}
+        <text fontFamily="Archivo Variable, sans-serif" fontWeight="800" fontSize="8.4" stroke="none" style={{ fontStretch: "125%" }} transform={`rotate(${rot} 60 60)`}>
+          <textPath href={`#ring-${id}`} startOffset="0" textLength={RING} lengthAdjust="spacingAndGlyphs">
+            {label}
           </textPath>
         </text>
         <g stroke="none">

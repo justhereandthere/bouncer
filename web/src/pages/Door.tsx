@@ -126,7 +126,7 @@ export default function Door({ guild }: { guild: string }) {
                     </a>
                   </span>
                   <span role="cell" className="mono key-cell">
-                    <Stamp seed={r.pass.keyHash} color="currentColor" size={26} label="ML-DSA-87 · " />
+                    <Stamp seed={r.pass.keyHash} color="currentColor" size={26} />
                     {short(r.pass.keyHash, 8, 4)}
                   </span>
                   <span role="cell">{ago(r.pass.issuedAt)}</span>

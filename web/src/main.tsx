@@ -9,6 +9,7 @@ const Setup = lazy(() => import("./pages/Setup.js"));
 const Doors = lazy(() => import("./pages/Doors.js"));
 const Door = lazy(() => import("./pages/Door.js"));
 const Lab = lazy(() => import("./pages/Lab.js"));
+const Cover = lazy(() => import("./pages/Cover.js"));
 
 function route() {
   const p = location.pathname.replace(/\/+$/, "") || "/";
@@ -17,6 +18,7 @@ function route() {
   if (p === "/setup") return <Setup />;
   if (p === "/doors") return <Doors />;
   if (p === "/lab") return <Lab />;
+  if (p === "/cover") return <Cover />;
   const door = p.match(/^\/door\/(\d{17,20})$/);
   if (door) return <Door guild={door[1]} />;
   return <Landing notFound />;

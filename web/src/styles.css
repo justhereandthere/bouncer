@@ -1273,3 +1273,43 @@ h2.display.half {
   text-transform: uppercase;
   color: rgba(14, 13, 11, 0.5);
 }
+
+/* ------------------------------------------------------------------ cover (1600×900) */
+.cover {
+  width: 1600px;
+  height: 900px;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: 40px;
+  padding: 80px 90px;
+  overflow: hidden;
+  background:
+    radial-gradient(80% 90% at 90% 10%, color-mix(in srgb, var(--stamp) 10%, transparent), transparent 60%),
+    var(--ink);
+}
+.cover-l {
+  display: grid;
+  gap: 40px;
+}
+.cover-sub {
+  max-width: 640px;
+  font-size: 26px;
+  line-height: 1.45;
+  color: var(--paper-2);
+  margin: 0;
+}
+.cover-r {
+  position: relative;
+  transform: rotate(2.5deg) scale(1.22);
+  transform-origin: 30% 50%;
+}
+.cover-r .ticket .t-name {
+  font-size: 34px;
+}
+.cover-stamp {
+  position: absolute;
+  left: -70px;
+  bottom: -170px;
+  opacity: 0.95;
+}
