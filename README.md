@@ -1,5 +1,7 @@
 # Bouncer
 
+[![Built on QoreChain](https://build.qorechain.io/badge/bouncer.svg)](https://build.qorechain.io/p/bouncer)
+
 **Discord roles that only a post-quantum key can open.**
 
 Bouncer is a Discord bot that gives a role only to members who sign with their QoreChain account's
@@ -13,7 +15,7 @@ can let anyone in.
 - **Try it:** join the demo server [Q-Day Lounge](https://discord.gg/GW8wShTgJv), type `/verify`
 - **Add it to your server:** the "Add Bouncer to Discord" button on the site
 - **Forgery lab:** https://bouncer-qore.vercel.app/lab: seven forgeries against the live registry, run from your browser
-- Built for [Build Before Q-Day](https://build.qorechain.io), Quantum Pass track. MIT licence.
+- Built for [Build Before Q-Day](https://build.qorechain.io), Quantum Pass track: [project page](https://build.qorechain.io/p/bouncer). MIT licence.
 
 ![Bouncer](docs/cover.png)
 

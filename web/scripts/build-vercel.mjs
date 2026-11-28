@@ -73,6 +73,7 @@ writeFileSync(
           headers: { "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY" },
           continue: true,
         },
+        { src: "/(cover|og)\\.png", headers: { "Access-Control-Allow-Origin": "*" }, continue: true },
         { src: "/lcd-testnet/(.*)", dest: "https://api-testnet.qore.host/$1" },
         { handle: "filesystem" },
         { src: "/api/(.*)", status: 404, dest: "/404" },
