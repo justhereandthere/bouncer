@@ -8,7 +8,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:vercel": "node scripts/build-vercel.mjs",
+    "deploy": "node scripts/build-vercel.mjs && vercel deploy --prebuilt --prod"
   },
   "dependencies": {
     "@cosmjs/stargate": "^0.39.0",
@@ -33,9 +35,13 @@
     "@types/react-dom": "^18.3.0",
     "@vercel/node": "34.0.0-snapshot-c9dfd83f2293",
     "@vitejs/plugin-react": "^4.3.0",
+    "esbuild": "^0.28.2",
     "tsx": "^4.23.15",
     "typescript": "^5.6.3",
     "vite": "^5.4.0",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": "24.x"
   }
 }

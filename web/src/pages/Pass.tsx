@@ -327,7 +327,7 @@ export default function Pass() {
                 t={{
                   server: session.guild.name,
                   role: session.role,
-                  user: session.user,
+                  user: short(session.user, 6, 4),
                   account: acct?.evm ?? "not connected",
                   keyHash: acct?.key?.pubkey && acct.key.registered ? acct.key.pubkey : undefined,
                   issued: result ? "just now" : undefined,
