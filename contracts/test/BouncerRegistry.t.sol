@@ -307,4 +307,16 @@ contract BouncerRegistryTest is Test {
         assertEq(reg.memberCount(GUILD), 1);
         assertEq(reg.members(GUILD, 0, 10)[0], ALICE_DISCORD);
     }
+
+    // ---------------------------------------------------------------- reads
+
+    function test_MembersPagesSafelyPastTheEnd() public {
+        openDoor(0);
+        issue(ALICE_DISCORD, alice, ALICE_SEED, keccak256("p1"));
+        assertEq(reg.members(GUILD, 0, 10).length, 1);
+        assertEq(reg.members(GUILD, 1, 10).length, 0); // offset at the end
+        assertEq(reg.members(GUILD, 50, 10).length, 0); // offset past the end
+        assertEq(reg.members(GUILD, 0, 0).length, 0); // empty page
+        assertEq(reg.members(GUILD + 1, 0, 10).length, 0); // a server with no door
+    }
 }
