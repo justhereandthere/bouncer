@@ -1,6 +1,6 @@
 # Bouncer
 
-[![Built on QoreChain](https://build.qorechain.io/badge/bouncer.svg)](https://build.qorechain.io/p/bouncer)
+[![Built on QoreChain](https://build.qorechain.io/badge/bouncer.svg)](https://build.qorechain.io/p/bouncer) [![ci](https://github.com/justhereandthere/bouncer/actions/workflows/ci.yml/badge.svg)](https://github.com/justhereandthere/bouncer/actions/workflows/ci.yml)
 
 **Discord roles that only a post-quantum key can open.**
 
@@ -138,6 +138,7 @@ cd contracts && pnpm install && pnpm run forge-std && forge test
 
 # web + API (Vite dev server runs the same handlers as Vercel Functions)
 cd web && pnpm install
+pnpm test                    # 13 server tests: forged, tampered, expired and misrouted tickets; Discord signatures
 cp .env.example .env.local   # BOUNCER_SECRET, RELAYER_MNEMONIC, DISCORD_*, CRON_SECRET, PUBLIC_URL
 node --env-file=.env.local scripts/register-commands.mjs
 pnpm dev                     # http://localhost:5190
