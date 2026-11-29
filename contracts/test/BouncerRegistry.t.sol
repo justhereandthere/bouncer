@@ -319,4 +319,13 @@ contract BouncerRegistryTest is Test {
         assertEq(reg.members(GUILD, 0, 0).length, 0); // empty page
         assertEq(reg.members(GUILD + 1, 0, 10).length, 0); // a server with no door
     }
+
+    function test_OnlyTheRelayerConfiguresADoor() public {
+        BouncerRegistry.SetupRequest memory s = setupReq(admin, 0, keccak256("setup-direct"));
+        bytes memory sig = mldsaSign(ADMIN_SEED, reg.setupMessage(s));
+        vm.prank(admin); // even the admin, calling directly with a valid signature
+        vm.expectRevert(BouncerRegistry.NotAttester.selector);
+        reg.configureGate(s, sig);
+        assertEq(reg.gateOf(GUILD).admin, address(0));
+    }
 }
