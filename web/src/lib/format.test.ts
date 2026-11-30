@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { lowerFirst, qor, roleColor, short } from "./format.js";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { ago, lowerFirst, qor, roleColor, short } from "./format.js";
 
 describe("format helpers", () => {
   it("shortens long strings and leaves short ones alone", () => {
@@ -23,5 +23,22 @@ describe("format helpers", () => {
   it("lowers only the first letter, so acronyms survive", () => {
     expect(lowerFirst("Not enough QOR")).toBe("not enough QOR");
     expect(lowerFirst("")).toBe("");
+  });
+});
+
+describe("ago", () => {
+  afterEach(() => vi.useRealTimers());
+  it.each([
+    [5, "5s ago"],
+    [59, "59s ago"],
+    [60, "1m ago"],
+    [3599, "59m ago"],
+    [7200, "2h ago"],
+    [3 * 86400, "3d ago"],
+    [-30, "0s ago"], // a clock slightly ahead of the chain never shows "in the future"
+  ])("%i seconds is %s", (secs, text) => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(1_795_890_000_000));
+    expect(ago(1_795_890_000 - secs)).toBe(text);
   });
 });
