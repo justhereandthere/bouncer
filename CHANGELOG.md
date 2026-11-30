@@ -6,6 +6,9 @@
   fuzzing shows any single flipped bit in a real ML-DSA-87 signature is refused.
 - Web tests: the streamed progress parser and the server's progress stream, refusal mapping, Discord ids.
 - `docs/SIGNED_MESSAGES.md`: the exact texts people sign, and how to check a pass with `cast`.
+- 16 contract edge tests (time boundaries, setup replay, admin keys, signed role and minimum, events,
+  counters, refused writes burn nothing) and the Discord handler, session API and QoreX helpers tested end
+  to end with mocks. 116 tests in all: 42 contract, 74 web.
 
 ## 29 November 2026
 
