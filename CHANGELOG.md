@@ -1,0 +1,25 @@
+# Changelog
+
+## 30 November 2026
+
+- Contract tests: one nonce serves once across setups and passes; a pass in one server opens no other door;
+  fuzzing shows any single flipped bit in a real ML-DSA-87 signature is refused.
+- Web tests: the streamed progress parser and the server's progress stream, refusal mapping, Discord ids.
+- `docs/SIGNED_MESSAGES.md`: the exact texts people sign, and how to check a pass with `cast`.
+
+## 29 November 2026
+
+- Server tests for tickets and Discord request signatures; CI on every push (contracts with real ML-DSA-87,
+  type check, tests, production build).
+- Tests for the members list, attester-only setup, formatting and the refusal codes.
+- `docs/TRY_IT.md`, contract and web READMEs, `SECURITY.md`, pinned toolchain.
+
+## 28 November 2026
+
+- `BouncerRegistry` deployed on diana (`0x16069B0610bcC3fdE4B395935019e992BE475A3C`): passes and doors verified
+  on chain with `pqcKeyStatus` and `pqcVerify`.
+- Discord bot over HTTP interactions: `/verify`, `/setup`, `/status`, `/door`.
+- Relayer with an EVM window scoped to the registry; door fund checked as a hybrid-signed transaction.
+- Pages: landing, pass, setup, door list, forgery lab. Live at https://bouncer-qore.vercel.app.
+- Demo server Q-Day Lounge, demo video, threat model, AI usage notes.
+- Started from `create-qorechain-dapp` 0.14.0 (viem-wagmi and foundry templates).
