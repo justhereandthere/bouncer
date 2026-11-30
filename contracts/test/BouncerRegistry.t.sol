@@ -351,4 +351,15 @@ contract BouncerRegistryTest is Test {
         assertEq(uint8(there), uint8(BouncerRegistry.Refusal.NoPass));
         assertEq(reg.guildCount(), 2);
     }
+
+    /// Any single-bit change anywhere in a real ML-DSA-87 signature is refused.
+    /// forge-config: default.fuzz.runs = 24
+    function testFuzz_AnyFlippedBitIsRefused(uint16 byteSeed, uint8 bit) public {
+        openDoor(0);
+        BouncerRegistry.PassRequest memory r = passReq(ALICE_DISCORD, alice, keccak256("fuzz"));
+        bytes memory sig = mldsaSign(ALICE_SEED, reg.passMessage(r));
+        uint256 at = uint256(byteSeed) % sig.length;
+        sig[at] = bytes1(uint8(sig[at]) ^ uint8(1 << (bit % 8)));
+        assertEq(uint8(reg.verifyPassSignature(r, sig)), uint8(BouncerRegistry.Refusal.BadSignature));
+    }
 }
