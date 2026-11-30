@@ -133,13 +133,13 @@ The full threat model is in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md). In sho
 ## Run it yourself
 
 ```bash
-# contracts: 23 tests, every signature a real ML-DSA-87 signature
+# contracts: 26 tests (one fuzzed), every signature a real ML-DSA-87 signature
 cd contracts && pnpm install && pnpm run forge-std && forge test
 
 # web + API (Vite dev server runs the same handlers as Vercel Functions)
 cd web && pnpm install
-pnpm test                    # 20 tests: forged, tampered, expired and misrouted tickets; Discord signatures;
-                             # refusal codes kept in step with the contract; formatting
+pnpm test                    # 29 tests: forged, tampered, expired and misrouted tickets; Discord signatures;
+                             # refusal codes kept in step with the contract; streamed progress; formatting
 cp .env.example .env.local   # BOUNCER_SECRET, RELAYER_MNEMONIC, DISCORD_*, CRON_SECRET, PUBLIC_URL
 node --env-file=.env.local scripts/register-commands.mjs
 pnpm dev                     # http://localhost:5190
@@ -155,12 +155,12 @@ keys, so a test passes only if the cryptography really holds.
 ```
 contracts/   Foundry (from create-qorechain-dapp's foundry template)
   src/BouncerRegistry.sol        the door list: passes, gates, standing, forgery-lab view
-  test/                          23 tests, real ML-DSA-87 through vm.ffi
+  test/                          26 tests (one fuzzed), real ML-DSA-87 through vm.ffi
 web/         Vite + React (from create-qorechain-dapp's viem-wagmi template)
   api/       Vercel Functions: discord (interactions), session, pass, setup, recheck, door, config
   server/    tickets (HMAC), Discord REST, relayer (window + writes), streamed progress
   src/       landing, /pass, /setup, /doors, /door/:id, /lab
-docs/        threat model, cover
+docs/        threat model, two-minute guide, signed-message spec, cover, demo video
 ```
 
 ## Credits
