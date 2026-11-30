@@ -335,4 +335,20 @@ contract BouncerRegistryTest is Test {
         bytes memory sig = mldsaSign(ALICE_SEED, reg.passMessage(r));
         assertEq(uint8(reg.checkPass(r, sig)), uint8(BouncerRegistry.Refusal.NonceUsed));
     }
+
+    function test_APassInOneServerOpensNoOtherDoor() public {
+        openDoor(0);
+        issue(ALICE_DISCORD, alice, ALICE_SEED, keccak256("p1"));
+        // a second server, run by the same admin
+        BouncerRegistry.SetupRequest memory s2 =
+            BouncerRegistry.SetupRequest(GUILD + 1, ROLE, 0, admin, keccak256("setup-g2"), uint64(block.timestamp + 10 minutes));
+        bytes memory sig = mldsaSign(ADMIN_SEED, reg.setupMessage(s2));
+        vm.prank(relayer);
+        reg.configureGate(s2, sig);
+        (BouncerRegistry.Refusal here,) = reg.standing(GUILD, ALICE_DISCORD);
+        (BouncerRegistry.Refusal there,) = reg.standing(GUILD + 1, ALICE_DISCORD);
+        assertEq(uint8(here), uint8(BouncerRegistry.Refusal.None));
+        assertEq(uint8(there), uint8(BouncerRegistry.Refusal.NoPass));
+        assertEq(reg.guildCount(), 2);
+    }
 }
