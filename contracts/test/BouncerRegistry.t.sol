@@ -328,4 +328,11 @@ contract BouncerRegistryTest is Test {
         reg.configureGate(s, sig);
         assertEq(reg.gateOf(GUILD).admin, address(0));
     }
+
+    function test_ANonceServesOnceAcrossSetupsAndPasses() public {
+        openDoor(0); // burns keccak256("setup-1")
+        BouncerRegistry.PassRequest memory r = passReq(ALICE_DISCORD, alice, keccak256("setup-1"));
+        bytes memory sig = mldsaSign(ALICE_SEED, reg.passMessage(r));
+        assertEq(uint8(reg.checkPass(r, sig)), uint8(BouncerRegistry.Refusal.NonceUsed));
+    }
 }
