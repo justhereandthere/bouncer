@@ -138,8 +138,9 @@ cd contracts && pnpm install && pnpm run forge-std && forge test
 
 # web + API (Vite dev server runs the same handlers as Vercel Functions)
 cd web && pnpm install
-pnpm test                    # 74 tests: the Discord handler end to end, the session API, tickets, Discord
-                             # signatures, QoreX helpers, refusal codes, address encodings, streamed progress
+pnpm test                    # 105 tests: the Discord handler, pass and setup flows (every refusal stops before
+                             # the relayer), session, door, config and patrol endpoints, role hierarchy,
+                             # tickets, Discord signatures, QoreX helpers, refusal codes, address encodings
 cp .env.example .env.local   # BOUNCER_SECRET, RELAYER_MNEMONIC, DISCORD_*, CRON_SECRET, PUBLIC_URL
 node --env-file=.env.local scripts/register-commands.mjs
 pnpm dev                     # http://localhost:5190

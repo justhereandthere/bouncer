@@ -1,5 +1,14 @@
 # Changelog
 
+## 1 December 2026
+
+- Pass and setup flows tested end to end: every refusal (forged ticket, classical-only signature, no key,
+  refused dry run, six kinds of bad door fund) stops before the relayer; the happy paths relay and grant.
+- The config, door and patrol endpoints tested; the patrol grants, removes and skips exactly as it should.
+- Regression test for Discord's role-position tie-break.
+- Real gas on diana in the contracts README (issuePass 492,758; configureGate 410,567) and a gas snapshot.
+- 147 tests in all: 42 contract, 105 web.
+
 ## 30 November 2026
 
 - Contract tests: one nonce serves once across setups and passes; a pass in one server opens no other door;
