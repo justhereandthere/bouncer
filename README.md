@@ -119,6 +119,9 @@ turns, the role goes. Members can ask the same question with `/status`.
 
 ## Security
 
+The AI security review: independent findings, what was fixed and what remains is in
+[docs/AI_SECURITY_REVIEW.md](docs/AI_SECURITY_REVIEW.md).
+
 The full threat model is in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md). In short:
 
 - **The member's key is the only thing that can make a pass.** The relayer can submit, never sign.
@@ -138,7 +141,7 @@ cd contracts && pnpm install && pnpm run forge-std && forge test
 
 # web + API (Vite dev server runs the same handlers as Vercel Functions)
 cd web && pnpm install
-pnpm test                    # 105 tests: the Discord handler, pass and setup flows (every refusal stops before
+pnpm test                    # 122 tests: the Discord handler, pass and setup flows (every refusal stops before
                              # the relayer), session, door, config and patrol endpoints, role hierarchy,
                              # tickets, Discord signatures, QoreX helpers, refusal codes, address encodings
 cp .env.example .env.local   # BOUNCER_SECRET, RELAYER_MNEMONIC, DISCORD_*, CRON_SECRET, PUBLIC_URL

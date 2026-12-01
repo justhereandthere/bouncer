@@ -13,7 +13,7 @@ what went wrong, and what the agent could not do.
 | Human | Chose the track and the idea, set the bar ("no AI-slop design, top quality only"), approved every wallet action, solved Discord's human checks |
 | Time | 28 November to 1 December 2026: built in the first two days, then hardened and extended |
 | Code | About 6,100 lines (Solidity, TypeScript, CSS), excluding generated ABIs and libraries |
-| Tests | 147: 42 Foundry tests (every signature real ML-DSA-87) and 105 vitest tests |
+| Tests | 164: 42 Foundry tests (every signature real ML-DSA-87) and 122 vitest tests |
 | Commits | 41, every one authored by the human's account; commits the agent wrote carry a `Co-Authored-By: Claude` line |
 | Live | Vercel app, a Discord bot in a demo server, `BouncerRegistry` on diana, a patrol that re-checks every pass every 10 minutes |
 
@@ -68,6 +68,22 @@ what went wrong, and what the agent could not do.
 - **Music:** original, synthesized by the agent in Python (numpy), soft and royalty-free by construction,
   then loudness-normalized (EBU R128, −23 LUFS) under the cut.
 
+## The AI as an independent security reviewer
+
+On the last day the building agent did not grade its own work. It started a separate reviewer agent with
+read-only access, the code and the docs, and none of the builder's conclusions. The reviewer was asked for
+findings tied to a `file:line` with a concrete attack, and for at least eight attacks the code already stops.
+
+The reviewer reported 1 High, 3 Medium, 3 Low and 5 Info findings. The agent reproduced each one, fixed the High (a moved pass kept its Discord role, so one wallet could open the door for many accounts) and M-1 (Manage Server alone could gate an Administrator role), plus four smaller issues and a gas mitigation, and documented the rest. The tests rose from 147 to 164.
+
+The full report, finding by finding, is [docs/AI_SECURITY_REVIEW.md](docs/AI_SECURITY_REVIEW.md). The loop has three steps:
+
+1. An independent AI review.
+2. The building agent reproduces each finding in the code.
+3. A fix with a test, or a documented limit, then deploy and a production smoke test.
+
+That loop is how AI was used on correctness, not only on speed.
+
 ## Bugs the agent caught
 
 | What | How | Fix |
@@ -88,5 +104,5 @@ what went wrong, and what the agent could not do.
 
 ```bash
 cd contracts && pnpm install && pnpm run forge-std && forge test     # 42, real ML-DSA-87 via vm.ffi
-cd ../web && pnpm install && pnpm test                                 # 105
+cd ../web && pnpm install && pnpm test                                 # 122
 ```
