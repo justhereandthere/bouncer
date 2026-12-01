@@ -54,6 +54,21 @@ Foundry's EVM has no QoreChain precompiles, so `test/mocks/PqcPrecompiles.sol` i
 (`test/ffi/mldsa87.mjs`, the QoreChain pqc kit), and the tests sign with real ML-DSA-87 keys, so a test
 passes only if the cryptography really holds. Gas for one `pqcVerify` on diana is about 85,000-90,000.
 
+## Gas on diana
+
+Measured from the real transactions, not estimated:
+
+| Call | Gas used | Transaction |
+|---|---|---|
+| `issuePass` (first pass, new storage) | 492,758 | `0xc3d70787f949571efc7e6ca89007d8ab55735dc17644b15f020cfecb0f7f8a56` |
+| `configureGate` (first door) | 410,567 | `0x6d093f7e572ea9583184d026b039ed89fee80403039af49cef8c95fb53661728` |
+| deployment | 2,186,249 | `0x9787595b2487152ccf107b86f9b41495b1a0666e2ab425b40bb047f7d9eda2bc` |
+
+Most of a pass is the ML-DSA-87 check itself: the 2,592-byte public key and the 4,627-byte signature go to
+`pqcVerify` as calldata (25,000 + 8 gas per byte), and `pqcKeyStatus` returns the key once more.
+`.gas-snapshot` records the test suite's gas with the precompile stand-ins (`forge snapshot`); it tracks
+regressions in the contract's own logic, not the precompiles' price.
+
 ## Deploy
 
 ```bash
