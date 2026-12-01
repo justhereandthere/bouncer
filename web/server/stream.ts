@@ -22,7 +22,7 @@ export function stepStream(run: (emit: Emit) => Promise<Record<string, unknown>>
         if (err instanceof Refusal) send({ step: "error", at: current, error: err.message, code: err.code });
         else {
           console.error(err);
-          send({ step: "error", at: current, error: "Something went wrong on our side.", detail: String((err as Error)?.message ?? err).slice(0, 300) });
+          send({ step: "error", at: current, error: "Something went wrong on our side." });
         }
       } finally {
         controller.close();

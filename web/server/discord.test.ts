@@ -12,7 +12,7 @@ beforeAll(() => {
 
 describe("Discord interaction signatures", () => {
   const body = JSON.stringify({ type: 2, data: { name: "verify" }, guild_id: "1576292141355897148" });
-  const ts = "1795890000";
+  const ts = String(Math.floor(Date.now() / 1000));
 
   it("accepts a request Discord signed", () => {
     expect(verifyInteraction(body, sign(ts, body), ts)).toBe(true);
@@ -23,7 +23,14 @@ describe("Discord interaction signatures", () => {
   });
 
   it("refuses a replayed signature under another timestamp", () => {
-    expect(verifyInteraction(body, sign(ts, body), "1795890001")).toBe(false);
+    expect(verifyInteraction(body, sign(ts, body), String(Number(ts) + 1))).toBe(false);
+  });
+
+  it("refuses a correctly signed request captured more than five minutes ago", () => {
+    const old = String(Math.floor(Date.now() / 1000) - 301);
+    expect(verifyInteraction(body, sign(old, body), old)).toBe(false);
+    const soon = String(Math.floor(Date.now() / 1000) - 290);
+    expect(verifyInteraction(body, sign(soon, body), soon)).toBe(true);
   });
 
   it("refuses missing or malformed headers", () => {

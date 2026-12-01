@@ -39,9 +39,11 @@ beforeEach(() => {
 });
 
 const MANAGE_GUILD = String(1 << 5);
+const MANAGERS = String((1n << 5n) | (1n << 28n));
+const ADMIN_BIT = String(1 << 3);
 function call(body: object, { sign = true }: { sign?: boolean } = {}) {
   const raw = JSON.stringify(body);
-  const ts = "1795890000";
+  const ts = String(Math.floor(Date.now() / 1000));
   const sig = sign ? Buffer.from(nacl.sign.detached(Buffer.from(ts + raw), keys.secretKey)).toString("hex") : "00".repeat(64);
   return POST(new Request("https://bouncer.test/api/discord", { method: "POST", body: raw, headers: { "x-signature-ed25519": sig, "x-signature-timestamp": ts } }));
 }
@@ -91,9 +93,27 @@ describe("Discord interactions", () => {
   });
 
   it("/setup gives managers a private setup link", async () => {
-    const r = await reply(await call(command("setup", MANAGE_GUILD)));
+    const r = await reply(await call(command("setup", MANAGERS)));
     expect(r.data.flags).toBe(64);
     expect(r.data.components[0].components[0].url).toMatch(/^https:\/\/bouncer\.test\/setup#/);
+  });
+
+  it("/setup refuses Manage Server without Manage Roles: setting up a door hands out a role", async () => {
+    const r = await reply(await call(command("setup", MANAGE_GUILD)));
+    expect(r.data.content).toMatch(/Manage Roles/);
+    expect(r.data.components).toBeUndefined();
+  });
+
+  it("/setup lets an Administrator through", async () => {
+    const r = await reply(await call(command("setup", ADMIN_BIT)));
+    expect(r.data.components[0].components[0].url).toMatch(/\/setup#/);
+  });
+
+  it("/status removes the door role from someone whose pass moved to another account", async () => {
+    chain.gate = OPEN;
+    const r = await reply(await call({ ...command("status"), member: { user: { id: "963498498781753395" }, permissions: "0", roles: ["1576292388723232849"] } }));
+    expect(r.data.embeds[0].title).toBe("No pass yet");
+    expect(roles.remove).toHaveBeenCalledWith("1576292141355897148", "963498498781753395", "1576292388723232849");
   });
 
   it("/status with no pass suggests /verify and touches no role", async () => {

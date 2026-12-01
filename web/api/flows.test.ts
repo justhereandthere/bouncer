@@ -9,7 +9,9 @@ const C = vi.hoisted(() => ({
   verify: vi.fn(async () => ({ possessionProven: true })),
   inspect: vi.fn(),
   addRole: vi.fn(async () => {}),
+  standing: [10, { account: "0x0000000000000000000000000000000000000000", keyHash: "0x", issuedAt: 0 }] as [number, { account: string; keyHash: string; issuedAt: number }],
 }));
+vi.mock("../server/reads.js", () => ({ standing: vi.fn(async () => C.standing) }));
 
 vi.mock("../server/chain.js", () => ({
   passMessage: vi.fn(async () => "Bouncer door pass\n\n…"),
@@ -85,6 +87,23 @@ describe("POST /api/pass", () => {
     expect(end).toMatchObject({ step: "done", tx: "0xc3d7", block: "10923016", role: { granted: true } });
     expect(C.relay).toHaveBeenCalledOnce();
     expect(C.addRole).toHaveBeenCalledWith(GUILD, USER, "1576292388723232849");
+  });
+
+  it("gives the role back without a transaction when the member already holds a standing pass for this account", async () => {
+    C.relay.mockClear();
+    C.standing = [0, { account: "0x68e5bc90e79fdb8a084b20161047939e1104950d", keyHash: "0x", issuedAt: 1 }];
+    const end = await last(await post(pass, good()));
+    expect(end).toMatchObject({ step: "done", already: true, role: { granted: true } });
+    expect(C.relay).not.toHaveBeenCalled();
+    C.standing = [10, { account: "0x0000000000000000000000000000000000000000", keyHash: "0x", issuedAt: 0 }];
+  });
+
+  it("relays a new pass when the standing one belongs to another account", async () => {
+    C.relay.mockClear();
+    C.standing = [0, { account: "0x2525648ec47b2dc75dc195ea2aa4148deefa5a42", keyHash: "0x", issuedAt: 1 }];
+    await last(await post(pass, good()));
+    expect(C.relay).toHaveBeenCalledOnce();
+    C.standing = [10, { account: "0x0000000000000000000000000000000000000000", keyHash: "0x", issuedAt: 0 }];
   });
 
   it("keeps the pass but explains Discord's role hierarchy when the role cannot be added", async () => {

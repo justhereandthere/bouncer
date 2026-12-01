@@ -83,7 +83,7 @@ describe("GET /api/recheck (the patrol)", () => {
     expect(d).toMatchObject({ ok: true, servers: 0, checked: 0, changes: [] });
   });
 
-  it("grants standing passes, removes lapsed ones, and skips passes that moved away", async () => {
+  it("grants standing passes and removes lapsed ones, including passes that moved to another account", async () => {
     S.gate = OPEN;
     S.members = [1n, 2n, 3n];
     S.standing = new Map([
@@ -94,10 +94,36 @@ describe("GET /api/recheck (the patrol)", () => {
     const d = await (await run("Bearer patrol-secret")).json();
     expect(d.checked).toBe(3);
     expect(D.add).toHaveBeenCalledWith("1576292141355897148", "1", "1576292388723232849");
-    expect(D.remove).toHaveBeenCalledTimes(1);
+    expect(D.remove).toHaveBeenCalledTimes(2);
     expect(D.remove).toHaveBeenCalledWith("1576292141355897148", "2", "1576292388723232849");
-    expect(d.changes).toEqual([{ guild: "1576292141355897148", user: "2", action: "removed", reason: "LowBalance" }]);
+    expect(D.remove).toHaveBeenCalledWith("1576292141355897148", "3", "1576292388723232849");
+    expect(d.changes).toEqual([
+      { guild: "1576292141355897148", user: "2", action: "removed", reason: "LowBalance" },
+      { guild: "1576292141355897148", user: "3", action: "removed", reason: "NoPass" },
+    ]);
   });
+  it("keeps patrolling past a member Discord errors on, and reports them", async () => {
+    const { DiscordError } = await import("../server/discord.js");
+    S.gate = OPEN;
+    S.members = [1n, 2n];
+    S.standing = new Map([
+      [1n, 7],
+      [2n, 7],
+    ]);
+    D.remove.mockImplementationOnce(async () => {
+      throw new DiscordError(500, undefined, "Discord is down");
+    });
+    const d = await (await run("Bearer patrol-secret")).json();
+    expect(d.checked).toBe(2);
+    expect(D.remove).toHaveBeenCalledTimes(2);
+    expect(d.failures).toEqual([{ guild: "1576292141355897148", user: "1", status: 500 }]);
+  });
+
+  it("refuses a cron secret of the wrong length or value", async () => {
+    expect((await run("Bearer patrol-secreT")).status).toBe(401);
+    expect((await run("Bearer patrol")).status).toBe(401);
+  });
+
 
   it("keeps going when a member has left the server", async () => {
     const { DiscordError } = await import("../server/discord.js");

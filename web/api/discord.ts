@@ -3,7 +3,7 @@
 import { REFUSALS } from "../src/lib/chain.js";
 import { lowerFirst } from "../src/lib/format.js";
 import { gateOf, standing } from "../server/reads.js";
-import { DiscordError, MANAGE_GUILD, addRole, removeRole, verifyInteraction } from "../server/discord.js";
+import { ADMINISTRATOR, DiscordError, MANAGE_GUILD, MANAGE_ROLES, addRole, removeRole, verifyInteraction } from "../server/discord.js";
 import { publicUrl } from "../server/env.js";
 import { json } from "../server/http.js";
 import { issueTicket } from "../server/token.js";
@@ -51,7 +51,7 @@ export async function POST(req: Request): Promise<Response> {
       case "setup":
         return await setup(guild, user, BigInt(i.member.permissions));
       case "status":
-        return await status(guild, user);
+        return await status(guild, user, i.member.roles ?? []);
       case "door":
         return await door(guild);
       default:
@@ -90,8 +90,10 @@ async function verify(guild: string, user: string) {
 }
 
 async function setup(guild: string, user: string, permissions: bigint) {
-  if ((permissions & MANAGE_GUILD) === 0n) {
-    return privately({ content: "Only members who can **Manage Server** can set up the door." });
+  // Setting up a door hands out a role, so it takes what Discord itself asks for that: Manage Server and Manage Roles.
+  const admin = (permissions & ADMINISTRATOR) !== 0n;
+  if (!admin && ((permissions & MANAGE_GUILD) === 0n || (permissions & MANAGE_ROLES) === 0n)) {
+    return privately({ content: "Only members who can **Manage Server** and **Manage Roles** can set up the door." });
   }
   const url = `${publicUrl()}/setup#${issueTicket("setup", guild, user)}`;
   return privately({
@@ -112,7 +114,7 @@ async function setup(guild: string, user: string, permissions: bigint) {
   });
 }
 
-async function status(guild: string, user: string) {
+async function status(guild: string, user: string, held: string[] = []) {
   const g = BigInt(guild);
   const [gate, [why, pass]] = await Promise.all([gateOf(g), standing(g, BigInt(user))]);
   if (why === 3) return privately({ content: "This server has no door yet. An admin can run **/setup**." });
@@ -123,7 +125,8 @@ async function status(guild: string, user: string) {
     if (why === 0) {
       await addRole(guild, user, role);
       synced = `You hold <@&${role}>.`;
-    } else if (why !== 10) {
+    } else if (why !== 10 || held.includes(role)) {
+      // No standing pass, including one that moved to another Discord account: the role goes.
       await removeRole(guild, user, role);
       synced = `<@&${role}> was removed until you verify again.`;
     }

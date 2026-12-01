@@ -5,9 +5,10 @@ import { discordBotToken, discordPublicKey } from "./env.js";
 
 const API = "https://discord.com/api/v10";
 
-/** Discord signs every interaction with Ed25519 over timestamp + raw body. */
+/** Discord signs every interaction with Ed25519 over timestamp + raw body; a stale timestamp is a replay. */
 export function verifyInteraction(rawBody: string, signature: string | null, timestamp: string | null): boolean {
-  if (!signature || !timestamp || !/^[0-9a-f]{128}$/i.test(signature)) return false;
+  if (!signature || !timestamp || !/^[0-9a-f]{128}$/i.test(signature) || !/^\d{1,12}$/.test(timestamp)) return false;
+  if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
   try {
     return nacl.sign.detached.verify(
       Buffer.from(timestamp + rawBody),
@@ -68,7 +69,8 @@ export const guildIcon = (g: Guild) =>
 
 /**
  * Roles the bot may hand out: not @everyone, not managed by an integration, and below the bot's own
- * highest role (Discord's hierarchy rule). Returned highest first.
+ * highest role (Discord's hierarchy rule), and never a role that carries moderator powers: a door gated
+ * on an ML-DSA-87 key is for membership, not for handing out Administrator or Ban Members. Highest first.
  */
 export async function assignableRoles(g: string): Promise<{ roles: Role[] }> {
   const [roles, me] = await Promise.all([getRoles(g), getMe()]);
@@ -77,10 +79,13 @@ export async function assignableRoles(g: string): Promise<{ roles: Role[] }> {
   const above = (a: Role, b: Role) => a.position > b.position || (a.position === b.position && BigInt(a.id) < BigInt(b.id));
   const top = roles.filter((r) => mine.roles.includes(r.id)).reduce<Role | null>((t, r) => (!t || above(r, t) ? r : t), null);
   const usable = roles
-    .filter((r) => r.id !== g && !r.managed && top !== null && above(top, r))
+    .filter((r) => r.id !== g && !r.managed && top !== null && above(top, r) && (BigInt(r.permissions) & PRIVILEGED) === 0n)
     .sort((a, b) => (above(a, b) ? -1 : 1));
   return { roles: usable };
 }
 
 export const MANAGE_GUILD = 1n << 5n;
 export const MANAGE_ROLES = 1n << 28n;
+export const ADMINISTRATOR = 1n << 3n;
+/** Kick, Ban, Administrator, Manage Channels, Manage Server, Manage Messages, Manage Roles, Manage Webhooks, Moderate Members. */
+export const PRIVILEGED = (1n << 1n) | (1n << 2n) | (1n << 3n) | (1n << 4n) | (1n << 5n) | (1n << 13n) | (1n << 28n) | (1n << 29n) | (1n << 40n);

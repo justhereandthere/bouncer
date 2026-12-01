@@ -5,6 +5,7 @@ import { verifyMessageWithChain } from "@qorechain/qoresign/network";
 import type { MessageSignature } from "@qorechain/qoresign";
 import { CHAIN_ID, REFUSALS, REST } from "../src/lib/chain.js";
 import { RelayRefused, checkPass, ensureWindow, gateOf, passMessage, relay, type PassRequest } from "../server/chain.js";
+import { standing } from "../server/reads.js";
 import { DiscordError, addRole } from "../server/discord.js";
 import { Refusal } from "../server/http.js";
 import { stepStream } from "../server/stream.js";
@@ -54,17 +55,22 @@ export async function POST(req: Request): Promise<Response> {
     const why = await checkPass(r, pq);
     if (why !== 0) throw new Refusal(`${REFUSALS[why].title}. ${REFUSALS[why].detail}`, 422, REFUSALS[why].code);
 
-    // 3. The relayer's window (scoped to the registry), then the write.
+    // 3. The relayer's window (scoped to the registry), then the write. A member who already holds a standing
+    // pass for this same account gets the role back without another transaction: repeated /verify costs no gas.
     emit("window");
-    const win = await ensureWindow();
-    emit("write", { windowTx: win.opened });
-    let tx;
-    try {
-      tx = await relay("issuePass", [r, pq]);
-    } catch (e) {
-      if (e instanceof RelayRefused) throw new Refusal(REFUSALS[e.refusal].title, 422, REFUSALS[e.refusal].code);
-      throw e;
-    }
+    const [already, held] = await standing(r.guild, r.user);
+    const same = already === 0 && held.account.toLowerCase() === r.account.toLowerCase();
+    const win = same ? {} : await ensureWindow();
+    emit("write", { windowTx: (win as { opened?: string }).opened });
+    let tx: { hash: string; block: bigint; windowTx?: string };
+    if (same) tx = { hash: "", block: 0n };
+    else
+      try {
+        tx = await relay("issuePass", [r, pq]);
+      } catch (e) {
+        if (e instanceof RelayRefused) throw new Refusal(REFUSALS[e.refusal].title, 422, REFUSALS[e.refusal].code);
+        throw e;
+      }
 
     // 4. The role.
     emit("role", { tx: tx.hash, block: tx.block });
@@ -83,6 +89,6 @@ export async function POST(req: Request): Promise<Response> {
               : "Your pass is on chain; Discord did not answer. Run /status to get the role.",
       };
     }
-    return { tx: tx.hash, block: tx.block, account: r.account, role, windowTx: win.opened ?? tx.windowTx };
+    return { tx: tx.hash, block: tx.block, account: r.account, role, already: same, windowTx: (win as { opened?: string }).opened ?? tx.windowTx };
   });
 }
