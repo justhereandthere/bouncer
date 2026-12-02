@@ -23,3 +23,8 @@ not run yourself.
 - denial of service by exhausting the testnet faucet
 
 The design and its known limits are in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
+
+## Reviews
+
+An independent AI security review (1 December 2026) and what was done about each finding:
+[docs/AI_SECURITY_REVIEW.md](docs/AI_SECURITY_REVIEW.md).
