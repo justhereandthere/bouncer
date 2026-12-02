@@ -1,5 +1,15 @@
 # Changelog
 
+## 2 December 2026
+
+- Independent AI security review; every finding reproduced, then fixed or documented
+  ([docs/AI_SECURITY_REVIEW.md](docs/AI_SECURITY_REVIEW.md)).
+- A pass that moves to another Discord account now loses its role (patrol and `/status`).
+- `/setup` needs Manage Server and Manage Roles; roles with moderator powers are never offered.
+- A standing pass for the same account is not re-issued (no gas); the patrol survives one member's error;
+  stale Discord timestamps are refused; the cron secret is compared in constant time; no internal errors leak.
+- 164 tests: 42 contract, 122 web.
+
 ## 1 December 2026
 
 - Pass and setup flows tested end to end: every refusal (forged ticket, classical-only signature, no key,
