@@ -33,6 +33,10 @@ describe("Discord interaction signatures", () => {
     expect(verifyInteraction(body, sign(soon, body), soon)).toBe(true);
   });
 
+  it("refuses a timestamp that is not a plain number", () => {
+    for (const t of ["", "abc", "1e9", "-1", ts + "0000"]) expect(verifyInteraction(body, sign(t, body), t)).toBe(false);
+  });
+
   it("refuses missing or malformed headers", () => {
     expect(verifyInteraction(body, null, ts)).toBe(false);
     expect(verifyInteraction(body, sign(ts, body), null)).toBe(false);
